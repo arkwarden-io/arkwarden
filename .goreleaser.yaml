@@ -33,8 +33,21 @@ checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_SHA256SUMS"
   algorithm: sha256
 
+# One SBOM per archive (needs syft, which the release workflow installs).
+sboms:
+  - artifacts: archive
+
+# Keyless signature of the checksum file, which covers every archive. The
+# workflow runs cosign with the OIDC token of the tag's run.
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args: ["sign-blob", "--bundle=${signature}", "${artifact}", "--yes"]
+    artifacts: checksum
+
 release:
   prerelease: auto
+  # The release workflow creates a draft and never publishes it: a person does.
   draft: true
 
 changelog:

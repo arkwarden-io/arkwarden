@@ -63,6 +63,10 @@ refused.
 go build -ldflags "-s -w -X main.version=v0.1.0" .
 ```
 
+## Contributing
+
+Contributions need a signed [CLA](CLA.md): the `CLA` check on your pull request tells you how to sign, once.
+
 ## Licence
 
 Apache-2.0, see [LICENSE](LICENSE).
