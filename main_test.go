@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"bytes"
+	"os"
+	"os/exec"
+	"runtime"
+	"strings"
+	"testing"
+)
+
+// The tests run the launcher as a subprocess of the test binary: with
+// ARKWARDEN_TEST_MAIN set, the binary runs main instead of the tests.
+func TestMain(m *testing.M) {
+	if os.Getenv("ARKWARDEN_TEST_MAIN") == "1" {
+		main()
+		return
+	}
+	os.Exit(m.Run())
+}
+
+// fakeTools makes a directory of fake arkwarden-* commands, which print their
+// arguments one per line and exit with $FAKE_EXIT, and returns it.
+func fakeTools(t *testing.T, names ...string) string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake tools are shell scripts")
+	}
+	dir := t.TempDir()
+	script := "#!/bin/sh\nfor a in \"$@\"; do echo \"arg:$a\"; done\nexit ${FAKE_EXIT:-0}\n"
+	for _, n := range names {
+		if err := os.WriteFile(dir+"/arkwarden-"+n, []byte(script), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+// launch runs the launcher with PATH set to dir and returns what it printed
+// and its exit code.
+func launch(t *testing.T, dir string, env []string, args ...string) (stdout, stderr string, code int) {
+	t.Helper()
+	var out, errOut bytes.Buffer
+	cmd := exec.Command(os.Args[0], args...)
+	cmd.Env = append([]string{"ARKWARDEN_TEST_MAIN=1", "PATH=" + dir, "GOCOVERDIR=" + os.Getenv("GOCOVERDIR")}, env...)
+	cmd.Stdout, cmd.Stderr = &out, &errOut
+	err := cmd.Run()
+	if ee, ok := err.(*exec.ExitError); ok {
+		code = ee.ExitCode()
+	} else if err != nil {
+		t.Fatal(err)
+	}
+	return out.String(), errOut.String(), code
+}
+
+func TestDispatch(t *testing.T) {
+	dir := fakeTools(t, "import", "graph")
+	tests := []struct {
+		name       string
+		args       []string
+		env        []string
+		wantCode   int
+		wantStdout string // exact
+		wantStderr string // substring
+	}{
+		{"passes args unchanged", []string{"import", "aws", "--services=vpc,sg,s3", "--regions=eu-west-2"}, nil, 0,
+			"arg:aws\narg:--services=vpc,sg,s3\narg:--regions=eu-west-2\n", ""},
+		{"keeps flags, spaces and empty args", []string{"graph", "--help", "a b", "", "-h"}, nil, 0,
+			"arg:--help\narg:a b\narg:\narg:-h\n", ""},
+		{"no args", []string{"graph"}, nil, 0, "", ""},
+		{"exit code passes through", []string{"import", "x"}, []string{"FAKE_EXIT=3"}, 3, "arg:x\n", ""},
+		{"help <tool> runs the tool's --help", []string{"help", "import"}, nil, 0, "arg:--help\n", ""},
+		{"missing tool exits 127 with the hint", []string{"diagram"}, nil, 127, "",
+			"arkwarden-diagram is not installed"},
+		{"missing tool names the npm package", []string{"mcp"}, nil, 127, "", "npm install -g @arkwarden/mcp"},
+		{"missing refactor looks for arkwarden-refactor", []string{"refactor", "assess"}, nil, 127, "", "arkwarden-refactor"},
+		{"help for a missing tool exits 127", []string{"help", "refactor"}, nil, 127, "", "npm install -g @arkwarden/refactor"},
+		{"unknown tool has no hint", []string{"nope"}, nil, 127, "", "arkwarden-nope is not installed"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stdout, stderr, code := launch(t, dir, tt.env, tt.args...)
+			if code != tt.wantCode {
+				t.Errorf("exit code = %d, want %d (stderr %q)", code, tt.wantCode, stderr)
+			}
+			if stdout != tt.wantStdout {
+				t.Errorf("stdout = %q, want %q", stdout, tt.wantStdout)
+			}
+			if !strings.Contains(stderr, tt.wantStderr) {
+				t.Errorf("stderr = %q, want it to contain %q", stderr, tt.wantStderr)
+			}
+		})
+	}
+}
+
+func TestBadNamesRefused(t *testing.T) {
+	// A tool outside PATH that a bad name could reach.
+	dir := fakeTools(t, "import")
+	for _, name := range []string{"../import", "a/b", `a\b`, "/bin/sh", "-x", "--flag", ""} {
+		t.Run(name, func(t *testing.T) {
+			_, stderr, code := launch(t, dir, nil, name, "arg")
+			if code != 2 || !strings.Contains(stderr, "invalid tool name") {
+				t.Errorf("exit code = %d, stderr = %q; want 2 and an invalid tool name message", code, stderr)
+			}
+		})
+	}
+	for _, name := range []string{"import", "graph", "x.y", "a-b"} {
+		if !validToolName(name) {
+			t.Errorf("validToolName(%q) = false, want true", name)
+		}
+	}
+}
+
+func TestHelpListing(t *testing.T) {
+	dir := fakeTools(t, "import", "mcp", "custom")
+	// Not executable, so not a tool.
+	if err := os.WriteFile(dir+"/arkwarden-plain", []byte("data"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{nil, {"help"}, {"-h"}, {"--help"}} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			stdout, stderr, code := launch(t, dir, nil, args...)
+			if code != 0 || stderr != "" {
+				t.Fatalf("exit code = %d, stderr = %q; want 0 and nothing", code, stderr)
+			}
+			if !strings.Contains(stdout, "Usage:") {
+				t.Errorf("no usage in %q", stdout)
+			}
+			want := map[string]string{
+				"import":   "installed",
+				"mcp":      "installed",
+				"graph":    "not installed: download it from https://github.com/arkwarden-io/arkwarden-graph/releases",
+				"refactor": "not installed: npm install -g @arkwarden/refactor",
+				"diagram":  "not installed: npm install -g @arkwarden/diagram",
+			}
+			for tool, status := range want {
+				if !hasLine(stdout, "  "+tool, status) {
+					t.Errorf("no %q line with %q in:\n%s", tool, status, stdout)
+				}
+			}
+			other := stdout[strings.Index(stdout, "Other arkwarden-*"):]
+			if !strings.Contains(other, "\n  custom") || strings.Contains(other, "plain") || strings.Contains(other, "import") {
+				t.Errorf("other commands wrong:\n%s", other)
+			}
+		})
+	}
+}
+
+// hasLine reports whether a line starts with start and ends with suffix after
+// the tool's name, ignoring the padding between them.
+func hasLine(out, start, status string) bool {
+	for _, l := range strings.Split(out, "\n") {
+		if strings.HasPrefix(l, start+" ") && strings.TrimSpace(strings.TrimPrefix(l, start)) == status {
+			return true
+		}
+	}
+	return false
+}
+
+func TestVersion(t *testing.T) {
+	dir := t.TempDir()
+	if runtime.GOOS == "windows" {
+		t.Skip("subprocess tests skipped on Windows")
+	}
+	for _, arg := range []string{"version", "--version"} {
+		stdout, _, code := launch(t, dir, nil, arg)
+		if code != 0 || stdout != "arkwarden dev\n" {
+			t.Errorf("%s: exit code = %d, stdout = %q", arg, code, stdout)
+		}
+	}
+}

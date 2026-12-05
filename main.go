@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Command arkwarden is a small launcher: `arkwarden <tool> [args...]` runs the
+// installed `arkwarden-<tool>` command, the way git runs git-<tool>.
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"sort"
+	"strings"
+)
+
+// version is set at release time with -ldflags "-X main.version=...".
+var version = "dev"
+
+// A tool is one of the Arkwarden commands the launcher knows how to install.
+type tool struct {
+	name string // the launcher name; the command is arkwarden-<name>
+	hint string // how to install it
+}
+
+var knownTools = []tool{
+	{"import", "download it from https://github.com/arkwarden-io/arkwarden-import/releases"},
+	{"graph", "download it from https://github.com/arkwarden-io/arkwarden-graph/releases"},
+	{"refactor", "npm install -g @arkwarden/refactor"},
+	{"diagram", "npm install -g @arkwarden/diagram"},
+	{"mcp", "npm install -g @arkwarden/mcp"},
+}
+
+const exitNotFound = 127
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+// run returns the exit code. Dispatching to a tool replaces the process on
+// Unix, so it only returns there when the tool cannot be started.
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		printUsage(stdout)
+		return 0
+	}
+	switch args[0] {
+	case "help", "-h", "--help":
+		if len(args) > 1 && args[0] == "help" {
+			return dispatch(args[1], []string{"--help"}, stderr)
+		}
+		printUsage(stdout)
+		return 0
+	case "version", "--version":
+		fmt.Fprintln(stdout, "arkwarden", version)
+		return 0
+	}
+	return dispatch(args[0], args[1:], stderr)
+}
+
+func printUsage(w io.Writer) {
+	fmt.Fprint(w, `arkwarden runs the installed Arkwarden tools.
+
+Usage:
+  arkwarden <tool> [args...]   run arkwarden-<tool> with the arguments
+  arkwarden help <tool>        show a tool's own help
+  arkwarden version            show the launcher's version
+
+Tools:
+`)
+	known := map[string]bool{}
+	for _, t := range knownTools {
+		known[t.name] = true
+		if _, err := exec.LookPath(commandName(t.name)); err == nil {
+			fmt.Fprintf(w, "  %-9s installed\n", t.name)
+		} else {
+			fmt.Fprintf(w, "  %-9s not installed: %s\n", t.name, t.hint)
+		}
+	}
+	var others []string
+	for _, name := range pathTools() {
+		if !known[name] {
+			others = append(others, name)
+		}
+	}
+	if len(others) > 0 {
+		sort.Strings(others)
+		fmt.Fprintf(w, "\nOther arkwarden-* commands on PATH:\n  %s\n", strings.Join(others, "\n  "))
+	}
+}

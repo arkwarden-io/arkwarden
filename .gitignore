@@ -1,0 +1,12 @@
+# The binary
+/arkwarden
+/arkwarden.exe
+# GoReleaser output
+dist/
+# Editors and tools
+.idea/
+.vscode/
+.DS_Store
+.claude/
+*.test
+*.out

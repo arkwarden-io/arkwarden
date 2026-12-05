@@ -1,0 +1,61 @@
+# arkwarden
+
+A tiny launcher for the Arkwarden command-line tools. `arkwarden <tool>` runs
+the installed `arkwarden-<tool>` command, the way `git <tool>` runs
+`git-<tool>`, so one command name reaches every tool and each tool stays a
+separate download.
+
+| Command | Tool | Install |
+| --- | --- | --- |
+| `arkwarden import` | Import cloud resources as Terraform or OpenTofu | [releases](https://github.com/arkwarden-io/arkwarden-import/releases) |
+| `arkwarden graph` | Graph | [releases](https://github.com/arkwarden-io/arkwarden-graph/releases) |
+| `arkwarden refactor` | Refactor | `npm install -g @arkwarden/refactor` |
+| `arkwarden diagram` | Diagram | `npm install -g @arkwarden/diagram` |
+| `arkwarden mcp` | MCP server | `npm install -g @arkwarden/mcp` |
+
+## Install
+
+Download the archive for your system from the
+[releases](https://github.com/arkwarden-io/arkwarden/releases), unpack it and
+put `arkwarden` on your `PATH`. Or, with Go:
+
+```sh
+go install github.com/arkwarden-io/arkwarden@latest
+```
+
+Then install the tools you want (see the table above). The launcher itself has
+no dependencies and does nothing else.
+
+## Usage
+
+```sh
+arkwarden import aws --services=vpc,sg,s3 --regions=eu-west-2
+arkwarden refactor assess
+arkwarden graph ...
+```
+
+Arguments pass through unchanged. On Linux and macOS the launcher replaces
+itself with the tool, so signals and exit codes are the tool's own; on Windows
+it runs the tool and exits with its exit code.
+
+```sh
+arkwarden                # usage, and which tools are installed
+arkwarden help import    # the tool's own help (arkwarden-import --help)
+arkwarden version        # the launcher's version
+```
+
+If a tool is not installed, the launcher says which `arkwarden-<tool>` command
+it did not find and how to install it, and exits with code 127. Any other
+`arkwarden-*` command on your `PATH` works the same way and is listed by
+`arkwarden help`. Tool names with a path separator or a leading `-` are
+refused.
+
+## Build
+
+```sh
+go build -ldflags "-s -w -X main.version=v0.1.0" .
+```
+
+## Licence
+
+Apache-2.0, see [LICENSE](LICENSE).
