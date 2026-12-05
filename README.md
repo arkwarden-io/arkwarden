@@ -29,10 +29,17 @@ no dependencies and does nothing else.
 ## Usage
 
 ```sh
+arkwarden discover aws --services=vpc,sg,s3 --regions=eu-west-2
 arkwarden import aws --services=vpc,sg,s3 --regions=eu-west-2
+arkwarden drift infrastructure
 arkwarden refactor assess
 arkwarden graph ...
 ```
+
+Import's own commands run without the tool name: `discover`, `drift`, `verify`,
+`pick`, `export`, `report`, `fold`, `services`, `bootstrap` and `cfn` all go to
+`arkwarden-import`. A tool name wins over them, so `arkwarden mcp` is the MCP
+server.
 
 Arguments pass through unchanged. On Linux and macOS the launcher replaces
 itself with the tool, so signals and exit codes are the tool's own; on Windows

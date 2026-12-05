@@ -78,6 +78,11 @@ func TestDispatch(t *testing.T) {
 		{"missing refactor looks for arkwarden-refactor", []string{"refactor", "assess"}, nil, 127, "", "arkwarden-refactor"},
 		{"help for a missing tool exits 127", []string{"help", "refactor"}, nil, 127, "", "npm install -g @arkwarden/refactor"},
 		{"unknown tool has no hint", []string{"nope"}, nil, 127, "", "arkwarden-nope is not installed"},
+		{"an import command goes to arkwarden-import", []string{"discover", "aws", "--regions=eu-west-2"}, nil, 0,
+			"arg:discover\narg:aws\narg:--regions=eu-west-2\n", ""},
+		{"drift goes to arkwarden-import", []string{"drift", "infrastructure"}, nil, 0, "arg:drift\narg:infrastructure\n", ""},
+		{"help <import command> runs its --help", []string{"help", "verify"}, nil, 0, "arg:verify\narg:--help\n", ""},
+		{"a tool name wins over an import command", []string{"mcp"}, nil, 127, "", "arkwarden-mcp is not installed"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

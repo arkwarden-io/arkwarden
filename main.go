@@ -30,6 +30,14 @@ var knownTools = []tool{
 	{"mcp", "npm install -g @arkwarden/mcp"},
 }
 
+// importCommands are arkwarden-import's own commands, run without the tool name:
+// `arkwarden discover aws` runs `arkwarden-import discover aws`. A tool name wins over
+// these (so `arkwarden mcp` is the MCP server, not arkwarden-import mcp).
+var importCommands = map[string]bool{
+	"discover": true, "drift": true, "verify": true, "pick": true, "export": true,
+	"report": true, "fold": true, "services": true, "bootstrap": true, "cfn": true,
+}
+
 const exitNotFound = 127
 
 func main() {
@@ -46,7 +54,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "help", "-h", "--help":
 		if len(args) > 1 && args[0] == "help" {
-			return dispatch(args[1], []string{"--help"}, stderr)
+			tool, rest := route(args[1:])
+			return dispatch(tool, append(rest, "--help"), stderr)
 		}
 		printUsage(stdout)
 		return 0
@@ -54,7 +63,17 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "arkwarden", version)
 		return 0
 	}
-	return dispatch(args[0], args[1:], stderr)
+	tool, rest := route(args)
+	return dispatch(tool, rest, stderr)
+}
+
+// route picks the tool for a command line: an import command goes to arkwarden-import with
+// the command kept as its first argument; anything else names the tool itself.
+func route(args []string) (string, []string) {
+	if importCommands[args[0]] {
+		return "import", args
+	}
+	return args[0], args[1:]
 }
 
 func printUsage(w io.Writer) {
@@ -62,6 +81,9 @@ func printUsage(w io.Writer) {
 
 Usage:
   arkwarden <tool> [args...]   run arkwarden-<tool> with the arguments
+  arkwarden <command> [args...]
+                               run an Import command: discover, drift, verify, pick,
+                               export, report, fold, services, bootstrap, cfn
   arkwarden help <tool>        show a tool's own help
   arkwarden version            show the launcher's version
 
