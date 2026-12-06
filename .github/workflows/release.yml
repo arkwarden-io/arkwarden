@@ -4,9 +4,11 @@ name: Release
 
 # Builds the release for a version tag (v*) with GoReleaser (.goreleaser.yaml):
 # the archives, their checksums and SBOMs, a keyless cosign signature of the
-# checksum file and the build provenance of the archives. It creates a draft
-# release and never publishes it: a person checks the draft and publishes it.
-# Nothing here creates a tag.
+# checksum file and the build provenance of the archives. The tag comes from
+# release-please (release-please.yml), which also creates the GitHub release;
+# this workflow attaches the files to it. When the tag has no release yet (a
+# tag pushed by hand), it creates a DRAFT one for the owner to check and
+# publish. Nothing here creates a tag.
 #
 # Only a tag on a commit of main is released, and a tag ruleset that limits who
 # can create v* tags is what keeps anyone else from starting this workflow.
@@ -50,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write      # create the draft release
+      contents: write      # attach the files to the release, or create the draft
       id-token: write      # keyless cosign signing and provenance
       attestations: write  # build provenance
     env:
@@ -85,8 +87,9 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Install Syft
         uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-      # Creates a draft release (release.draft in .goreleaser.yaml).
-      - name: Create the draft release
+      # Builds, checksums, SBOMs and signs; release.disable in .goreleaser.yaml
+      # keeps GoReleaser from touching the GitHub release.
+      - name: Build the archives
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
@@ -98,3 +101,23 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-checksums: dist/arkwarden_${{ steps.version.outputs.number }}_SHA256SUMS
+      - name: Attach the files to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          files=(dist/*.tar.gz dist/*.zip dist/*_SHA256SUMS dist/*_SHA256SUMS.sigstore.json dist/*.sbom.json)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            flags=()
+            if [[ "$TAG" == *-* ]]; then
+              flags+=(--prerelease)
+            fi
+            gh release create "$TAG" "${files[@]}" \
+              --draft --verify-tag \
+              --title "$TAG" \
+              --generate-notes \
+              "${flags[@]}"
+          fi

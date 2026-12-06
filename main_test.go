@@ -138,7 +138,7 @@ func TestHelpListing(t *testing.T) {
 				"mcp":      "installed",
 				"graph":    "not installed: download it from https://github.com/arkwarden-io/arkwarden-graph/releases",
 				"refactor": "not installed: npm install -g @arkwarden/refactor",
-				"diagram":  "not installed: npm install -g @arkwarden/diagram",
+				"diagram":  "not installed: download arkwarden-diagram-<version>.mjs from https://github.com/arkwarden-io/arkwarden-diagram/releases, save it as arkwarden-diagram on your PATH and make it executable (needs Node.js 24)",
 				"runbooks": "not installed: download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases",
 			}
 			for tool, status := range want {
