@@ -7,10 +7,11 @@ separate download.
 
 | Command | Tool | Install |
 | --- | --- | --- |
-| `arkwarden import` | Import cloud resources as Terraform or OpenTofu | [releases](https://github.com/arkwarden-io/arkwarden-import/releases) |
-| `arkwarden graph` | Graph | [releases](https://github.com/arkwarden-io/arkwarden-graph/releases) |
 | `arkwarden refactor` | Refactor | `npm install -g @arkwarden/refactor` |
+| `arkwarden import` | Import cloud resources as Terraform or OpenTofu | [releases](https://github.com/arkwarden-io/arkwarden-import/releases) |
+| `arkwarden runbooks` | Runbooks | [releases](https://github.com/arkwarden-io/arkwarden-runbooks/releases) |
 | `arkwarden diagram` | Diagram | `npm install -g @arkwarden/diagram` |
+| `arkwarden graph` | Graph | [releases](https://github.com/arkwarden-io/arkwarden-graph/releases) |
 | `arkwarden mcp` | MCP server | `npm install -g @arkwarden/mcp` |
 
 ## Install

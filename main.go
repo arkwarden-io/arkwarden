@@ -23,10 +23,11 @@ type tool struct {
 }
 
 var knownTools = []tool{
-	{"import", "download it from https://github.com/arkwarden-io/arkwarden-import/releases"},
-	{"graph", "download it from https://github.com/arkwarden-io/arkwarden-graph/releases"},
 	{"refactor", "npm install -g @arkwarden/refactor"},
+	{"import", "download it from https://github.com/arkwarden-io/arkwarden-import/releases"},
+	{"runbooks", "download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases"},
 	{"diagram", "npm install -g @arkwarden/diagram"},
+	{"graph", "download it from https://github.com/arkwarden-io/arkwarden-graph/releases"},
 	{"mcp", "npm install -g @arkwarden/mcp"},
 }
 
