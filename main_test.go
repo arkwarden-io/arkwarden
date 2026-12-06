@@ -139,6 +139,7 @@ func TestHelpListing(t *testing.T) {
 				"graph":    "not installed: download it from https://github.com/arkwarden-io/arkwarden-graph/releases",
 				"refactor": "not installed: npm install -g @arkwarden/refactor",
 				"diagram":  "not installed: npm install -g @arkwarden/diagram",
+				"runbooks": "not installed: download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases",
 			}
 			for tool, status := range want {
 				if !hasLine(stdout, "  "+tool, status) {

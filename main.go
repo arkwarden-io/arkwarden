@@ -16,17 +16,18 @@ import (
 // version is set at release time with -ldflags "-X main.version=...".
 var version = "dev"
 
-// A tool is one of the Arkwarden commands the launcher knows how to install.
+// A tool is one of the ArkWarden commands the launcher knows how to install.
 type tool struct {
 	name string // the launcher name; the command is arkwarden-<name>
 	hint string // how to install it
 }
 
 var knownTools = []tool{
-	{"import", "download it from https://github.com/arkwarden-io/arkwarden-import/releases"},
-	{"graph", "download it from https://github.com/arkwarden-io/arkwarden-graph/releases"},
 	{"refactor", "npm install -g @arkwarden/refactor"},
+	{"import", "download it from https://github.com/arkwarden-io/arkwarden-import/releases"},
+	{"runbooks", "download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases"},
 	{"diagram", "npm install -g @arkwarden/diagram"},
+	{"graph", "download it from https://github.com/arkwarden-io/arkwarden-graph/releases"},
 	{"mcp", "npm install -g @arkwarden/mcp"},
 }
 
@@ -77,7 +78,7 @@ func route(args []string) (string, []string) {
 }
 
 func printUsage(w io.Writer) {
-	fmt.Fprint(w, `arkwarden runs the installed Arkwarden tools.
+	fmt.Fprint(w, `arkwarden runs the installed ArkWarden tools.
 
 Usage:
   arkwarden <tool> [args...]   run arkwarden-<tool> with the arguments

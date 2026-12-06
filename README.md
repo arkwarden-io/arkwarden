@@ -1,16 +1,17 @@
 # arkwarden
 
-A tiny launcher for the Arkwarden command-line tools. `arkwarden <tool>` runs
+A tiny launcher for the ArkWarden command-line tools. `arkwarden <tool>` runs
 the installed `arkwarden-<tool>` command, the way `git <tool>` runs
 `git-<tool>`, so one command name reaches every tool and each tool stays a
 separate download.
 
 | Command | Tool | Install |
 | --- | --- | --- |
-| `arkwarden import` | Import cloud resources as Terraform or OpenTofu | [releases](https://github.com/arkwarden-io/arkwarden-import/releases) |
-| `arkwarden graph` | Graph | [releases](https://github.com/arkwarden-io/arkwarden-graph/releases) |
 | `arkwarden refactor` | Refactor | `npm install -g @arkwarden/refactor` |
+| `arkwarden import` | Import cloud resources as Terraform or OpenTofu | [releases](https://github.com/arkwarden-io/arkwarden-import/releases) |
+| `arkwarden runbooks` | Runbooks | [releases](https://github.com/arkwarden-io/arkwarden-runbooks/releases) |
 | `arkwarden diagram` | Diagram | `npm install -g @arkwarden/diagram` |
+| `arkwarden graph` | Graph | [releases](https://github.com/arkwarden-io/arkwarden-graph/releases) |
 | `arkwarden mcp` | MCP server | `npm install -g @arkwarden/mcp` |
 
 ## Install
