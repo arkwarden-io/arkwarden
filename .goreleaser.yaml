@@ -45,10 +45,11 @@ signs:
     args: ["sign-blob", "--bundle=${signature}", "${artifact}", "--yes"]
     artifacts: checksum
 
+# The GitHub release comes from release-please (its notes are the CHANGELOG), or
+# from the release workflow as a draft when a tag was pushed by hand. Either
+# way the workflow attaches the files with gh, so GoReleaser leaves it alone.
 release:
-  prerelease: auto
-  # The release workflow creates a draft and never publishes it: a person does.
-  draft: true
+  disable: true
 
 changelog:
-  use: github-native
+  disable: true
