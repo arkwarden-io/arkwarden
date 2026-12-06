@@ -16,7 +16,7 @@ import (
 // version is set at release time with -ldflags "-X main.version=...".
 var version = "dev"
 
-// A tool is one of the Arkwarden commands the launcher knows how to install.
+// A tool is one of the ArkWarden commands the launcher knows how to install.
 type tool struct {
 	name string // the launcher name; the command is arkwarden-<name>
 	hint string // how to install it
@@ -78,7 +78,7 @@ func route(args []string) (string, []string) {
 }
 
 func printUsage(w io.Writer) {
-	fmt.Fprint(w, `arkwarden runs the installed Arkwarden tools.
+	fmt.Fprint(w, `arkwarden runs the installed ArkWarden tools.
 
 Usage:
   arkwarden <tool> [args...]   run arkwarden-<tool> with the arguments
