@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/arkwarden-io/arkwarden/compare/v0.1.0...v0.1.1) (2026-12-07)
+
+
+### Documentation
+
+* add a trade marks section to the README ([#8](https://github.com/arkwarden-io/arkwarden/issues/8)) ([6716bc8](https://github.com/arkwarden-io/arkwarden/commit/6716bc848da7bdc4d42e8d5830210eb558d4e2a129f2baefa1a9eb99d1805d46))
+
 ## 0.1.0 (2026-12-06)
 
 
