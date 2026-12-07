@@ -71,3 +71,7 @@ Contributions need a signed [CLA](CLA.md): the `CLA` check on your pull request 
 ## Licence
 
 Apache-2.0, see [LICENSE](LICENSE).
+
+## Trade marks
+
+ArkWarden™ is a trade mark of ArkWarden Ltd. Terraform is a trademark of HashiCorp, Inc. OpenTofu is a trademark of The Linux Foundation. Other names are trademarks of their owners. ArkWarden is not affiliated with, endorsed by or sponsored by any of them; their names are used only to say what the software works with.
