@@ -27,6 +27,31 @@ go install github.com/arkwarden-io/arkwarden@latest
 Then install the tools you want (see the table above). The launcher itself has
 no dependencies and does nothing else.
 
+## Verify a download
+
+Each release carries a SHA-256 checksum file, a keyless [Sigstore](https://www.sigstore.dev/)
+signature of it (`arkwarden_<version>_SHA256SUMS.sigstore.json`), and a build
+provenance attestation for the archives, all made by the release workflow in
+this repository. Check the archive against the checksums, then the checksums
+against the signature (needs [cosign](https://docs.sigstore.dev/cosign/)):
+
+```sh
+sha256sum --ignore-missing -c arkwarden_<version>_SHA256SUMS
+cosign verify-blob \
+  --bundle arkwarden_<version>_SHA256SUMS.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/arkwarden-io/arkwarden/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  arkwarden_<version>_SHA256SUMS
+```
+
+Or check the archive's provenance with the GitHub CLI:
+
+```sh
+gh attestation verify arkwarden_<version>_<os>_<arch>.tar.gz --repo arkwarden-io/arkwarden
+```
+
+`<version>` is the release number without the leading `v`. Windows archives are `.zip`; on macOS use `shasum -a 256 --ignore-missing -c` for the first command.
+
 ## Usage
 
 ```sh

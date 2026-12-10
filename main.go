@@ -9,12 +9,26 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"runtime/debug"
 	"sort"
 	"strings"
 )
 
-// version is set at release time with -ldflags "-X main.version=...".
+// version is set at release time with -ldflags "-X main.version=...". A build
+// without it (go install) reports the module version the Go toolchain recorded.
 var version = "dev"
+
+// buildVersion is the version to report: the one set at release time, else the
+// module version the Go toolchain recorded, else "dev".
+func buildVersion() string {
+	if version != "dev" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return version
+}
 
 // A tool is one of the ArkWarden commands the launcher knows how to install.
 type tool struct {
@@ -61,7 +75,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		printUsage(stdout)
 		return 0
 	case "version", "--version":
-		fmt.Fprintln(stdout, "arkwarden", version)
+		fmt.Fprintln(stdout, "arkwarden", buildVersion())
 		return 0
 	}
 	tool, rest := route(args)

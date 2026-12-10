@@ -177,3 +177,40 @@ func TestVersion(t *testing.T) {
 		}
 	}
 }
+
+// A tool found through the current directory must never run: a repository that
+// plants arkwarden-import in its root would otherwise get code execution.
+func TestToolInCurrentDirectoryRefused(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake tools are shell scripts")
+	}
+	for _, path := range []string{".", "rel", ":/nonexistent", ".:/nonexistent"} {
+		t.Run("PATH="+path, func(t *testing.T) {
+			dir := fakeTools(t, "import")
+			if err := os.Mkdir(dir+"/rel", 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Rename(dir+"/arkwarden-import", dir+"/rel/arkwarden-import"); err != nil {
+				t.Fatal(err)
+			}
+			// "." entries resolve against the working directory, which holds the
+			// tool; the relative entry "rel" is searched from the directory above it.
+			cwd := dir + "/rel"
+			if path == "rel" {
+				cwd = dir
+			}
+			var out, errOut bytes.Buffer
+			cmd := exec.Command(os.Args[0], "import", "aws")
+			cmd.Dir = cwd
+			cmd.Env = []string{"ARKWARDEN_TEST_MAIN=1", "PATH=" + path, "GOCOVERDIR=" + os.Getenv("GOCOVERDIR")}
+			cmd.Stdout, cmd.Stderr = &out, &errOut
+			code := 0
+			if ee, ok := cmd.Run().(*exec.ExitError); ok {
+				code = ee.ExitCode()
+			}
+			if code != exitNotFound || out.Len() != 0 || !strings.Contains(errOut.String(), "resolves to the current directory") {
+				t.Errorf("exit code = %d, stdout = %q, stderr = %q; want 127, no output and a current directory refusal", code, out.String(), errOut.String())
+			}
+		})
+	}
+}
