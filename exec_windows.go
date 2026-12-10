@@ -9,11 +9,17 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"os/signal"
 )
 
 // execTool runs the tool with the launcher's standard streams and returns its
-// exit code, as Windows has no exec that replaces the process.
+// exit code, as Windows has no exec that replaces the process. Ctrl+C reaches
+// the tool through the shared console; the launcher ignores it and waits, so
+// it neither dies before the tool has cleaned up nor loses the exit code.
 func execTool(path, name string, args []string) int {
+	interrupts := make(chan os.Signal, 1)
+	signal.Notify(interrupts, os.Interrupt)
+	defer signal.Stop(interrupts)
 	cmd := exec.Command(path, args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	err := cmd.Run()
