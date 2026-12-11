@@ -38,3 +38,10 @@ jobs:
         run: go vet ./...
       - name: Test
         run: go test ./...
+      # The other subprocess tests skip on Windows; fail if this one stops running.
+      - name: Check the Ctrl+Break test ran
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          go test -count=1 -v -run '^TestCtrlBreakKeepsLauncherAlive$' . | tee ctrl-break.log
+          grep -q -- '--- PASS: TestCtrlBreakKeepsLauncherAlive' ctrl-break.log
