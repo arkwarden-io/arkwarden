@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.0](https://github.com/arkwarden-io/arkwarden/compare/v0.1.1...v0.2.0) (2026-12-12)
+
+
+### Features
+
+* add ArkWarden Blastmap to the product table ([#14](https://github.com/arkwarden-io/arkwarden/issues/14)) ([93128ec](https://github.com/arkwarden-io/arkwarden/commit/93128ec954e24716797b33b940081deb08bbadc9949578440a9767517c7dc184))
+
+
+### Bug Fixes
+
+* keep the launcher alive on Windows Ctrl+C and report go install versions ([#10](https://github.com/arkwarden-io/arkwarden/issues/10)) ([3c706b6](https://github.com/arkwarden-io/arkwarden/commit/3c706b63717c141a1c601cce43aeabca24f14d149e1de370b16e09fe95a67376))
+
+
+### Documentation
+
+* **security:** add the emergency-release flow ([#13](https://github.com/arkwarden-io/arkwarden/issues/13)) ([852fd6b](https://github.com/arkwarden-io/arkwarden/commit/852fd6bc8b369819ff51181260750baf9b1772185015629347b9bfa6abb8ce57))
+
 ## [0.1.1](https://github.com/arkwarden-io/arkwarden/compare/v0.1.0...v0.1.1) (2026-12-07)
 
 
