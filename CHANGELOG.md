@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/arkwarden-io/arkwarden/compare/v0.1.1...v0.1.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* keep the launcher alive on Windows Ctrl+C and report go install versions ([#10](https://github.com/arkwarden-io/arkwarden/issues/10)) ([3c706b6](https://github.com/arkwarden-io/arkwarden/commit/3c706b63717c141a1c601cce43aeabca24f14d149e1de370b16e09fe95a67376))
+
 ## [0.1.1](https://github.com/arkwarden-io/arkwarden/compare/v0.1.0...v0.1.1) (2026-12-07)
 
 
