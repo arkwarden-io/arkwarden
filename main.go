@@ -41,6 +41,7 @@ var knownTools = []tool{
 	{"import", "download the archive for your cloud (aws, azure or google) from https://github.com/arkwarden-io/arkwarden-import/releases"},
 	{"runbooks", "download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases"},
 	{"diagram", "download arkwarden-diagram-<version>.mjs from https://github.com/arkwarden-io/arkwarden-diagram/releases, save it as arkwarden-diagram on your PATH and make it executable (needs Node.js 24)"},
+	{"blastmap", "download arkwarden-blastmap.mjs from https://github.com/arkwarden-io/arkwarden-blastmap/releases, save it as arkwarden-blastmap on your PATH and make it executable (needs Node.js 24)"},
 	{"graph", "download it from https://github.com/arkwarden-io/arkwarden-graph/releases"},
 	{"mcp", "npm install -g @arkwarden/mcp"},
 }

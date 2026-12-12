@@ -74,6 +74,8 @@ func TestDispatch(t *testing.T) {
 		{"help <tool> runs the tool's --help", []string{"help", "import"}, nil, 0, "arg:--help\n", ""},
 		{"missing tool exits 127 with the hint", []string{"diagram"}, nil, 127, "",
 			"arkwarden-diagram is not installed"},
+		{"missing blastmap exits 127 with its hint", []string{"blastmap", "import"}, nil, 127, "",
+			"arkwarden-blastmap is not installed (not found on PATH)\nTo install it: download arkwarden-blastmap.mjs from"},
 		{"missing tool names the npm package", []string{"mcp"}, nil, 127, "", "npm install -g @arkwarden/mcp"},
 		{"missing refactor looks for arkwarden-refactor", []string{"refactor", "assess"}, nil, 127, "", "arkwarden-refactor"},
 		{"help for a missing tool exits 127", []string{"help", "refactor"}, nil, 127, "", "npm install -g @arkwarden/refactor"},
@@ -139,6 +141,7 @@ func TestHelpListing(t *testing.T) {
 				"graph":    "not installed: download it from https://github.com/arkwarden-io/arkwarden-graph/releases",
 				"refactor": "not installed: npm install -g @arkwarden/refactor",
 				"diagram":  "not installed: download arkwarden-diagram-<version>.mjs from https://github.com/arkwarden-io/arkwarden-diagram/releases, save it as arkwarden-diagram on your PATH and make it executable (needs Node.js 24)",
+				"blastmap": "not installed: download arkwarden-blastmap.mjs from https://github.com/arkwarden-io/arkwarden-blastmap/releases, save it as arkwarden-blastmap on your PATH and make it executable (needs Node.js 24)",
 				"runbooks": "not installed: download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases",
 			}
 			for tool, status := range want {
