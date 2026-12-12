@@ -11,6 +11,7 @@ separate download.
 | `arkwarden import` | Import cloud resources as Terraform or OpenTofu | [releases](https://github.com/arkwarden-io/arkwarden-import/releases): the archive for your cloud (`aws`, `azure` or `google`) |
 | `arkwarden runbooks` | Runbooks | [releases](https://github.com/arkwarden-io/arkwarden-runbooks/releases) |
 | `arkwarden diagram` | Diagram | [releases](https://github.com/arkwarden-io/arkwarden-diagram/releases): save `arkwarden-diagram-<version>.mjs` as `arkwarden-diagram` on your `PATH` and make it executable (needs Node.js 24) |
+| `arkwarden blastmap` | Put scanner findings (SARIF) on your architecture map and trace how each one spreads | [releases](https://github.com/arkwarden-io/arkwarden-blastmap/releases): save `arkwarden-blastmap.mjs` as `arkwarden-blastmap` on your `PATH` and make it executable (needs Node.js 24) |
 | `arkwarden graph` | Graph | [releases](https://github.com/arkwarden-io/arkwarden-graph/releases) |
 | `arkwarden mcp` | MCP server | `npm install -g @arkwarden/mcp` |
 
