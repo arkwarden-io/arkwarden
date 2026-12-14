@@ -15,6 +15,10 @@ separate download.
 | `arkwarden graph` | Graph | [releases](https://github.com/arkwarden-io/arkwarden-graph/releases) |
 | `arkwarden mcp` | MCP server | `npm install -g @arkwarden/mcp` |
 
+On Windows, save it as `arkwarden-diagram.mjs` (or `arkwarden-blastmap.mjs`) in a
+folder on your `PATH` instead; the launcher runs it with `node`, which must be on
+your `PATH` too.
+
 ## Install
 
 Download the archive for your system from the

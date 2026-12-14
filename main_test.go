@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -215,5 +216,64 @@ func TestToolInCurrentDirectoryRefused(t *testing.T) {
 				t.Errorf("exit code = %d, stdout = %q, stderr = %q; want 127, no output and a current directory refusal", code, out.String(), errOut.String())
 			}
 		})
+	}
+}
+
+// A .mjs file is not a command on Windows, which finds only the extensions in
+// PATHEXT: the launcher runs it with node, so the Diagram and Blastmap hints
+// there ask for the .mjs file on PATH, not for a file that is "made executable".
+func TestInstallHintWindowsShim(t *testing.T) {
+	for _, tool := range knownTools {
+		switch tool.name {
+		case "diagram", "blastmap":
+			cmd := commandName(tool.name)
+			win := tool.installHint("windows")
+			for _, want := range []string{cmd + ".mjs", "PATH", "Node.js 24"} {
+				if !strings.Contains(win, want) {
+					t.Errorf("%s: windows hint %q lacks %q", tool.name, win, want)
+				}
+			}
+			if strings.Contains(win, "executable") {
+				t.Errorf("%s: windows hint %q still says to make the file executable", tool.name, win)
+			}
+			if got := tool.installHint("linux"); !strings.Contains(got, "make it executable") || strings.Contains(got, ".cmd") {
+				t.Errorf("%s: unix hint = %q, want the executable bit and no .cmd", tool.name, got)
+			}
+		default:
+			if tool.installHint("windows") != tool.installHint("linux") {
+				t.Errorf("%s: the hint differs between Windows and Linux", tool.name)
+			}
+		}
+	}
+}
+
+// findScript finds arkwarden-<name>.mjs in the PATH directories in order and
+// never in a relative directory, as exec.LookPath refuses the current one.
+func TestFindScript(t *testing.T) {
+	rel, first, second := "relative", t.TempDir(), t.TempDir()
+	if err := os.WriteFile(filepath.Join(second, "arkwarden-diagram.mjs"), []byte(""), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := findScript([]string{rel, first, second}, "arkwarden-diagram"); got != filepath.Join(second, "arkwarden-diagram.mjs") {
+		t.Errorf("findScript = %q, want the file in the second directory", got)
+	}
+	if err := os.WriteFile(filepath.Join(first, "arkwarden-diagram.mjs"), []byte(""), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := findScript([]string{first, second}, "arkwarden-diagram"); got != filepath.Join(first, "arkwarden-diagram.mjs") {
+		t.Errorf("findScript = %q, want the first directory on PATH", got)
+	}
+	if got := findScript([]string{first}, "arkwarden-blastmap"); got != "" {
+		t.Errorf("findScript = %q for a missing tool, want empty", got)
+	}
+	t.Chdir(t.TempDir())
+	if err := os.Mkdir(rel, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(rel, "arkwarden-mcp.mjs"), []byte(""), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := findScript([]string{rel}, "arkwarden-mcp"); got != "" {
+		t.Errorf("findScript = %q from a relative directory, want empty", got)
 	}
 }
