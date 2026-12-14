@@ -277,3 +277,28 @@ func TestFindScript(t *testing.T) {
 		t.Errorf("findScript = %q from a relative directory, want empty", got)
 	}
 }
+
+// An Import command is routed before a tool name, so no tool may be named like
+// one: it could never be reached. `verify` is Import's, and Diagram's is
+// reached through the tool name.
+func TestNoToolIsNamedLikeAnImportCommand(t *testing.T) {
+	for _, tl := range knownTools {
+		if importCommands[tl.name] {
+			t.Errorf("the tool %q is also an Import command, so `arkwarden %s` never reaches it", tl.name, tl.name)
+		}
+	}
+	for _, c := range []struct {
+		args []string
+		tool string
+		rest []string
+	}{
+		{[]string{"verify", "x"}, "import", []string{"verify", "x"}},
+		{[]string{"diagram", "verify", "x"}, "diagram", []string{"verify", "x"}},
+		{[]string{"mcp"}, "mcp", []string{}},
+	} {
+		tool, rest := route(c.args)
+		if tool != c.tool || strings.Join(rest, " ") != strings.Join(c.rest, " ") {
+			t.Errorf("route(%v) = %q %v, want %q %v", c.args, tool, rest, c.tool, c.rest)
+		}
+	}
+}

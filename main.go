@@ -68,8 +68,9 @@ var knownTools = []tool{
 }
 
 // importCommands are arkwarden-import's own commands, run without the tool name:
-// `arkwarden discover aws` runs `arkwarden-import discover aws`. A tool name wins over
-// these (so `arkwarden mcp` is the MCP server, not arkwarden-import mcp).
+// `arkwarden discover aws` runs `arkwarden-import discover aws`. They are checked first, so
+// no tool may be named like one (TestNoToolIsNamedLikeAnImportCommand): `verify` is
+// Import's even though Diagram has a `verify` too, reached as `arkwarden diagram verify`.
 var importCommands = map[string]bool{
 	"discover": true, "drift": true, "verify": true, "pick": true, "export": true,
 	"report": true, "fold": true, "services": true, "bootstrap": true, "cfn": true,

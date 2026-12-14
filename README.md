@@ -78,8 +78,9 @@ arkwarden graph ...
 
 Import's own commands run without the tool name: `discover`, `drift`, `verify`,
 `pick`, `export`, `report`, `fold`, `services`, `bootstrap` and `cfn` all go to
-`arkwarden-import`. A tool name wins over them, so `arkwarden mcp` is the MCP
-server.
+`arkwarden-import`. No tool is named like one of them, so `arkwarden mcp` is the
+MCP server. `arkwarden verify` is always Import's `verify`; Diagram's is
+`arkwarden diagram verify`.
 
 Arguments pass through unchanged. On Linux and macOS the launcher replaces
 itself with the tool, so signals and exit codes are the tool's own; on Windows
