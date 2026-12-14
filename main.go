@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"runtime"
 	"runtime/debug"
 	"sort"
 	"strings"
@@ -34,16 +35,36 @@ func buildVersion() string {
 type tool struct {
 	name string // the launcher name; the command is arkwarden-<name>
 	hint string // how to install it
+	// windowsHint replaces hint on Windows, where the launcher runs a .mjs
+	// tool with node instead of as a command.
+	windowsHint string
+}
+
+// installHint is how to install the tool on the given operating system.
+func (t tool) installHint(goos string) string {
+	if goos == "windows" && t.windowsHint != "" {
+		return t.windowsHint
+	}
+	return t.hint
+}
+
+// windowsNodeHint is the Windows install of a tool shipped as one .mjs file:
+// the launcher runs arkwarden-<name>.mjs from PATH with node.
+func windowsNodeHint(file, releases, command string) string {
+	return fmt.Sprintf("download %s from %s and save it as %s.mjs in a folder on your PATH (needs Node.js 24 on PATH)",
+		file, releases, command)
 }
 
 var knownTools = []tool{
-	{"refactor", "npm install -g @arkwarden/refactor"},
-	{"import", "download the archive for your cloud (aws, azure or google) from https://github.com/arkwarden-io/arkwarden-import/releases"},
-	{"runbooks", "download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases"},
-	{"diagram", "download arkwarden-diagram-<version>.mjs from https://github.com/arkwarden-io/arkwarden-diagram/releases, save it as arkwarden-diagram on your PATH and make it executable (needs Node.js 24)"},
-	{"blastmap", "download arkwarden-blastmap.mjs from https://github.com/arkwarden-io/arkwarden-blastmap/releases, save it as arkwarden-blastmap on your PATH and make it executable (needs Node.js 24)"},
-	{"graph", "download it from https://github.com/arkwarden-io/arkwarden-graph/releases"},
-	{"mcp", "npm install -g @arkwarden/mcp"},
+	{"refactor", "npm install -g @arkwarden/refactor", ""},
+	{"import", "download the archive for your cloud (aws, azure or google) from https://github.com/arkwarden-io/arkwarden-import/releases", ""},
+	{"runbooks", "download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases", ""},
+	{"diagram", "download arkwarden-diagram-<version>.mjs from https://github.com/arkwarden-io/arkwarden-diagram/releases, save it as arkwarden-diagram on your PATH and make it executable (needs Node.js 24)",
+		windowsNodeHint("arkwarden-diagram-<version>.mjs", "https://github.com/arkwarden-io/arkwarden-diagram/releases", "arkwarden-diagram")},
+	{"blastmap", "download arkwarden-blastmap.mjs from https://github.com/arkwarden-io/arkwarden-blastmap/releases, save it as arkwarden-blastmap on your PATH and make it executable (needs Node.js 24)",
+		windowsNodeHint("arkwarden-blastmap.mjs", "https://github.com/arkwarden-io/arkwarden-blastmap/releases", "arkwarden-blastmap")},
+	{"graph", "download it from https://github.com/arkwarden-io/arkwarden-graph/releases", ""},
+	{"mcp", "npm install -g @arkwarden/mcp", ""},
 }
 
 // importCommands are arkwarden-import's own commands, run without the tool name:
@@ -111,7 +132,7 @@ Tools:
 		if _, err := exec.LookPath(commandName(t.name)); err == nil {
 			fmt.Fprintf(w, "  %-9s installed\n", t.name)
 		} else {
-			fmt.Fprintf(w, "  %-9s not installed: %s\n", t.name, t.hint)
+			fmt.Fprintf(w, "  %-9s not installed: %s\n", t.name, t.installHint(runtime.GOOS))
 		}
 	}
 	var others []string

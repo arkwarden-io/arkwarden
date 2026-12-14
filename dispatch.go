@@ -33,11 +33,22 @@ func dispatch(name string, args []string, stderr io.Writer) int {
 	}
 	cmd := commandName(name)
 	path, err := exec.LookPath(cmd)
+	if err != nil && !errors.Is(err, exec.ErrDot) && runtime.GOOS == "windows" {
+		// Windows cannot run a .mjs file as a command, so run arkwarden-<name>.mjs with node.
+		if script := findScript(filepath.SplitList(os.Getenv("PATH")), cmd); script != "" {
+			node, nodeErr := exec.LookPath("node")
+			if nodeErr != nil {
+				_, _ = fmt.Fprintf(stderr, "arkwarden: %s needs Node.js 24 on PATH\n", script)
+				return exitNotFound
+			}
+			return execTool(node, cmd, append([]string{script}, args...))
+		}
+	}
 	if err != nil && !errors.Is(err, exec.ErrDot) {
 		fmt.Fprintf(stderr, "arkwarden: %s is not installed (not found on PATH)\n", cmd)
 		for _, t := range knownTools {
 			if t.name == name {
-				fmt.Fprintf(stderr, "To install it: %s\n", t.hint)
+				fmt.Fprintf(stderr, "To install it: %s\n", t.installHint(runtime.GOOS))
 			}
 		}
 		return exitNotFound
@@ -83,7 +94,7 @@ func executableName(dir string, e os.DirEntry, name string) (string, bool) {
 	if runtime.GOOS == "windows" {
 		ext := strings.ToLower(filepath.Ext(name))
 		switch ext {
-		case ".exe", ".cmd", ".bat", ".com":
+		case ".exe", ".cmd", ".bat", ".com", ".mjs":
 			return strings.TrimSuffix(name, filepath.Ext(name)), true
 		}
 		return "", false
@@ -95,4 +106,19 @@ func executableName(dir string, e os.DirEntry, name string) (string, bool) {
 		}
 	}
 	return name, info.Mode().IsRegular() && info.Mode()&0o111 != 0
+}
+
+// findScript returns the first <cmd>.mjs file in the given PATH directories.
+// Relative directories are skipped, as exec.LookPath refuses the current one.
+func findScript(dirs []string, cmd string) string {
+	for _, dir := range dirs {
+		if dir == "" || !filepath.IsAbs(dir) {
+			continue
+		}
+		p := filepath.Join(dir, cmd+".mjs")
+		if info, err := os.Stat(p); err == nil && info.Mode().IsRegular() {
+			return p
+		}
+	}
+	return ""
 }
