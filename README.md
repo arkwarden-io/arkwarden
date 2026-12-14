@@ -57,6 +57,15 @@ gh attestation verify arkwarden_<version>_<os>_<arch>.tar.gz --repo arkwarden-io
 
 `<version>` is the release number without the leading `v`. Windows archives are `.zip`; on macOS use `shasum -a 256 --ignore-missing -c` for the first command.
 
+The tools you install separately are not covered by that: check each against its own release. Diagram and Blastmap ship one `.mjs` file, a `SHA256SUMS` file and a build provenance attestation, so before putting the file on your `PATH`:
+
+```sh
+sha256sum --ignore-missing -c SHA256SUMS
+gh attestation verify arkwarden-diagram-<version>.mjs --repo arkwarden-io/arkwarden-diagram
+```
+
+(`arkwarden-blastmap.mjs` and `--repo arkwarden-io/arkwarden-blastmap` for Blastmap.)
+
 ## Usage
 
 ```sh
@@ -69,8 +78,9 @@ arkwarden graph ...
 
 Import's own commands run without the tool name: `discover`, `drift`, `verify`,
 `pick`, `export`, `report`, `fold`, `services`, `bootstrap` and `cfn` all go to
-`arkwarden-import`. A tool name wins over them, so `arkwarden mcp` is the MCP
-server.
+`arkwarden-import`. No tool is named like one of them, so `arkwarden mcp` is the
+MCP server. `arkwarden verify` is always Import's `verify`; Diagram's is
+`arkwarden diagram verify`.
 
 Arguments pass through unchanged. On Linux and macOS the launcher replaces
 itself with the tool, so signals and exit codes are the tool's own; on Windows
