@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.1](https://github.com/arkwarden-io/arkwarden/compare/v0.2.0...v0.2.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* run the Diagram and Blastmap .mjs tools with node on Windows ([#16](https://github.com/arkwarden-io/arkwarden/issues/16)) ([9104b89](https://github.com/arkwarden-io/arkwarden/commit/9104b897035e88078a9d5d24c71cbe6ee680ec9b7aa5a61f685ee8290c930183))
+
+
+### Documentation
+
+* say how to check a tool download and that verify is Import's ([#17](https://github.com/arkwarden-io/arkwarden/issues/17)) ([d9e3f10](https://github.com/arkwarden-io/arkwarden/commit/d9e3f108d84d84a2e77c7ddf8faa74cc0de894cbee27f12b5ea0443ed0c9d357))
+
 ## [0.2.0](https://github.com/arkwarden-io/arkwarden/compare/v0.1.1...v0.2.0) (2026-12-12)
 
 
