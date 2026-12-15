@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.2](https://github.com/arkwarden-io/arkwarden/compare/v0.2.1...v0.2.2) (2026-12-15)
+
+
+### Features
+
+* publish the launcher to npm and PyPI as arkwarden ([#19](https://github.com/arkwarden-io/arkwarden/issues/19)) ([43f5bff](https://github.com/arkwarden-io/arkwarden/commit/43f5bff1a4b7c6863da3c25dd8ea12272de8f5208d0952284f9abcb306bebe89))
+
+
+### Build
+
+* **release:** bump the patch version for features before 1.0, as the other repositories do ([#20](https://github.com/arkwarden-io/arkwarden/issues/20)) ([50a8a01](https://github.com/arkwarden-io/arkwarden/commit/50a8a01b9651cb302cb12f85fbd4704f63252243b6c8b534d734879eb5ff0b51))
+
 ## [0.2.1](https://github.com/arkwarden-io/arkwarden/compare/v0.2.0...v0.2.1) (2026-12-14)
 
 
