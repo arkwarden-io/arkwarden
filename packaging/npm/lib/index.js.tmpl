@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+"use strict";
+
+// Finds the arkwarden launcher binary for this platform. All six binaries of the release are in
+// this package, under vendor/<os>-<cpu>/, so there is no install script and nothing is downloaded
+// or sent anywhere.
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+const RELEASE = "@TAG@";
+
+/** The path of the `arkwarden` binary for this platform. Throws if there is none. */
+function binaryPath() {
+  const dir = `${process.platform}-${process.arch}`;
+  const exe = process.platform === "win32" ? "arkwarden.exe" : "arkwarden";
+  const file = path.join(__dirname, "..", "vendor", dir, exe);
+  if (!fs.existsSync(file)) {
+    throw new Error(
+      `release ${RELEASE} has no binary for ${process.platform}/${process.arch} ` +
+        `(it has linux, darwin and win32, x64 and arm64)`,
+    );
+  }
+  // A file of a package may be unpacked without its executable bit.
+  try {
+    fs.accessSync(file, fs.constants.X_OK);
+  } catch {
+    if (process.platform !== "win32") fs.chmodSync(file, 0o755);
+  }
+  return file;
+}
+
+module.exports = { RELEASE, binaryPath };

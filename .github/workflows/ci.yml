@@ -45,3 +45,47 @@ jobs:
         run: |
           go test -count=1 -v -run '^TestCtrlBreakKeepsLauncherAlive$' . | tee ctrl-break.log
           grep -q -- '--- PASS: TestCtrlBreakKeepsLauncherAlive' ctrl-break.log
+
+  # The npm package and the wheels (packaging/), built from a test release whose
+  # binary for this machine is the launcher built here (the other platforms get a
+  # stand-in), then installed and run: the path the release workflow takes, without
+  # the signature, which only a release run can make.
+  packaging:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test the packaging scripts
+        run: python -m unittest discover -s packaging/tests
+      - name: Build the packages from a test release
+        shell: bash
+        run: |
+          set -euo pipefail
+          go build -trimpath -ldflags "-s -w -X main.version=v0.1.0" -o "$RUNNER_TEMP/arkwarden.bin" .
+          python packaging/make_test_release.py --version v0.1.0 --out "$RUNNER_TEMP/archives" --binary "$RUNNER_TEMP/arkwarden.bin"
+          python packaging/verify_archives.py --version v0.1.0 --dir "$RUNNER_TEMP/archives" --skip-signature
+          python packaging/build_npm.py --version v0.1.0 --archives "$RUNNER_TEMP/archives" --out "$RUNNER_TEMP/dist/npm"
+          python packaging/build_wheels.py --version v0.1.0 --archives "$RUNNER_TEMP/archives" --out "$RUNNER_TEMP/dist/python"
+      - name: Install and run them
+        shell: bash
+        run: python packaging/smoke.py --version v0.1.0 --packages "$RUNNER_TEMP/dist"

@@ -1,0 +1,17 @@
+# arkwarden
+
+The launcher for the [ArkWarden](https://github.com/arkwarden-io/arkwarden) command-line tools. `arkwarden <tool>` runs the installed `arkwarden-<tool>` command, the way `git <tool>` runs `git-<tool>`, so one command name reaches every tool and each tool stays a separate download.
+
+```sh
+pipx install arkwarden        # or: pip install arkwarden
+arkwarden                     # usage, and which tools are installed
+arkwarden version             # @TAG@
+```
+
+This wheel is the launcher of release @TAG@ for @PLATFORM@, unchanged: the `arkwarden` binary is installed into the `bin` (or `Scripts`) directory of the environment, so there is no Python code to run, nothing is downloaded when it is installed and nothing is sent anywhere. The tools themselves are installed separately; `arkwarden help` says how.
+
+The same launcher is on npm (`npm install -g arkwarden`) and in the [releases](https://github.com/arkwarden-io/arkwarden/releases), signed and with a build provenance attestation; `SOURCE.txt` in the wheel has the checksums of the binary.
+
+## Licence
+
+Apache-2.0, see `LICENSE`. ArkWarden is a trade mark of ArkWarden Ltd.
