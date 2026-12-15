@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# GitHub-hosted runners that older actionlint releases don't know yet (the Intel
+# macOS and the Windows on Arm runners the release workflow tests the packages on).
+self-hosted-runner:
+  labels:
+    - macos-15-intel
+    - windows-11-arm

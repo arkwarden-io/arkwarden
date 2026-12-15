@@ -21,13 +21,20 @@ your `PATH` too.
 
 ## Install
 
-Download the archive for your system from the
-[releases](https://github.com/arkwarden-io/arkwarden/releases), unpack it and
-put `arkwarden` on your `PATH`. Or, with Go:
-
 ```sh
+npm install -g arkwarden
+pipx install arkwarden        # or: pip install arkwarden
 go install github.com/arkwarden-io/arkwarden@latest
 ```
+
+Or download the archive for your system from the
+[releases](https://github.com/arkwarden-io/arkwarden/releases), unpack it and
+put `arkwarden` on your `PATH`.
+
+The npm package and the Python wheels (Linux, macOS and Windows, x64 and arm64)
+hold the launcher of the release unchanged, built from the signed archives, so
+nothing is downloaded when they are installed. They are published by the release
+workflow, with provenance (npm) and attestations (PyPI).
 
 Then install the tools you want (see the table above). The launcher itself has
 no dependencies and does nothing else.
@@ -99,6 +106,11 @@ it did not find and how to install it, and exits with code 127. Any other
 refused.
 
 ## Build
+
+The packages for npm and PyPI are built from a release's archives by the scripts in
+[`packaging/`](packaging), which the release workflow runs; `python -m unittest
+discover -s packaging/tests` tests them.
+
 
 ```sh
 go build -ldflags "-s -w -X main.version=v0.1.0" .
