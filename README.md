@@ -3,7 +3,8 @@
 A tiny launcher for the ArkWarden command-line tools. `arkwarden <tool>` runs
 the installed `arkwarden-<tool>` command, the way `git <tool>` runs
 `git-<tool>`, so one command name reaches every tool and each tool stays a
-separate download.
+separate download. Documentation for every tool is at
+[arkwarden.io/docs](https://arkwarden.io/docs).
 
 | Command | Tool | Install |
 | --- | --- | --- |
