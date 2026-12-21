@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/arkwarden-io/arkwarden/compare/v0.2.2...v0.2.3) (2026-12-21)
+
+
+### Documentation
+
+* link the documentation site from the README ([#25](https://github.com/arkwarden-io/arkwarden/issues/25)) ([a5b2988](https://github.com/arkwarden-io/arkwarden/commit/a5b29880bac00b2c76b9ab178d8f1fed61b68e98dab8cb01422bf03538150517))
+
 ## [0.2.2](https://github.com/arkwarden-io/arkwarden/compare/v0.2.1...v0.2.2) (2026-12-15)
 
 
