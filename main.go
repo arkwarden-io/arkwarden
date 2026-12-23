@@ -56,6 +56,7 @@ func windowsNodeHint(file, releases, command string) string {
 }
 
 var knownTools = []tool{
+	{"scan", "npm install -g @arkwarden/scan", ""},
 	{"refactor", "npm install -g @arkwarden/refactor", ""},
 	{"import", "download the archive for your cloud (aws, azure or google) from https://github.com/arkwarden-io/arkwarden-import/releases", ""},
 	{"runbooks", "download it from https://github.com/arkwarden-io/arkwarden-runbooks/releases", ""},

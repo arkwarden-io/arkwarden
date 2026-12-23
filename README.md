@@ -8,6 +8,7 @@ separate download. Documentation for every tool is at
 
 | Command | Tool | Install |
 | --- | --- | --- |
+| `arkwarden scan` | Scan | `npm install -g @arkwarden/scan` |
 | `arkwarden refactor` | Refactor | `npm install -g @arkwarden/refactor` |
 | `arkwarden import` | Import cloud resources as Terraform or OpenTofu | [releases](https://github.com/arkwarden-io/arkwarden-import/releases): the archive for your cloud (`aws`, `azure` or `google`) |
 | `arkwarden runbooks` | Runbooks | [releases](https://github.com/arkwarden-io/arkwarden-runbooks/releases) |
