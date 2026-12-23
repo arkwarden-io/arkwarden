@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.4](https://github.com/arkwarden-io/arkwarden/compare/v0.2.3...v0.2.4) (2026-12-23)
+
+
+### Features
+
+* list arkwarden scan among the known tools ([#29](https://github.com/arkwarden-io/arkwarden/issues/29)) ([f0cfe32](https://github.com/arkwarden-io/arkwarden/commit/f0cfe32dabbca0e5fb0614e114e323b987c11d771af3923e00551d577db0bb53))
+
+
+### Build
+
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.2 in the actions group ([#24](https://github.com/arkwarden-io/arkwarden/issues/24)) ([aa35a1b](https://github.com/arkwarden-io/arkwarden/commit/aa35a1befebf0d6797a80af532ca95a3cb238ef9b1983b1e534eccb7d778a0d6))
+
 ## [0.2.3](https://github.com/arkwarden-io/arkwarden/compare/v0.2.2...v0.2.3) (2026-12-21)
 
 
