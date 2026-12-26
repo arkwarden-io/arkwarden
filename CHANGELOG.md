@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/arkwarden-io/arkwarden/compare/v0.2.4...v0.2.5) (2026-12-26)
+
+
+### Build
+
+* **deps:** bump googleapis/release-please-action from 5.0.2 to 5.0.4 in the actions group ([#30](https://github.com/arkwarden-io/arkwarden/issues/30)) ([c795066](https://github.com/arkwarden-io/arkwarden/commit/c79506614b097c9129c0aded8e6bd3887a3c3a6e54cf4d2ddb5c73f4de4fd9f1))
+
 ## [0.2.4](https://github.com/arkwarden-io/arkwarden/compare/v0.2.3...v0.2.4) (2026-12-23)
 
 
