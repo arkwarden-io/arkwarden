@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.5](https://github.com/arkwarden-io/arkwarden/compare/v0.2.4...v0.2.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* refuse cmd.exe syntax in arguments of npm-installed tools on Windows ([#33](https://github.com/arkwarden-io/arkwarden/issues/33)) ([93acc22](https://github.com/arkwarden-io/arkwarden/commit/93acc22ffc4f0103b2de266ac087ea7aa89604e6457d69fd84f74055f23a00fd))
+
+
+### Build
+
+* **deps:** bump googleapis/release-please-action from 5.0.2 to 5.0.4 in the actions group ([#30](https://github.com/arkwarden-io/arkwarden/issues/30)) ([c795066](https://github.com/arkwarden-io/arkwarden/commit/c79506614b097c9129c0aded8e6bd3887a3c3a6e54cf4d2ddb5c73f4de4fd9f1))
+
+
+### Documentation
+
+* show the black and white logo in the README ([#32](https://github.com/arkwarden-io/arkwarden/issues/32)) ([17abfe7](https://github.com/arkwarden-io/arkwarden/commit/17abfe7429193c8326af610d146912ffa45f86ee6e93f90bb1c37511311b3d08))
+
 ## [0.2.4](https://github.com/arkwarden-io/arkwarden/compare/v0.2.3...v0.2.4) (2026-12-23)
 
 
