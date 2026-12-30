@@ -117,3 +117,65 @@ func TestCtrlBreakKeepsLauncherAlive(t *testing.T) {
 		t.Fatal("launcher did not exit after the tool did")
 	}
 }
+
+// writeBatch writes a batch file holding the given lines.
+func writeBatch(t *testing.T, path string, lines ...string) {
+	t.Helper()
+	body := "@echo off\r\n" + strings.Join(lines, "\r\n") + "\r\n"
+	if err := os.WriteFile(path, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// launchIn runs the launcher in cwd with PATH set to path.
+func launchIn(t *testing.T, cwd, path string, args ...string) (stdout, stderr string, code int) {
+	t.Helper()
+	var out, errOut bytes.Buffer
+	cmd := exec.Command(os.Args[0], args...)
+	cmd.Dir = cwd
+	cmd.Env = append(os.Environ(), "ARKWARDEN_TEST_MAIN=1", "PATH="+path)
+	cmd.Stdout, cmd.Stderr = &out, &errOut
+	err := cmd.Run()
+	if ee, ok := err.(*exec.ExitError); ok {
+		code = ee.ExitCode()
+	} else if err != nil {
+		t.Fatal(err)
+	}
+	return out.String(), errOut.String(), code
+}
+
+func TestBatchArguments(t *testing.T) {
+	dir := t.TempDir()
+	writeBatch(t, filepath.Join(dir, "arkwarden-fake.cmd"), "echo RAN %*")
+
+	for _, arg := range []string{"x&whoami", "%USERNAME%", `x"y`, "a b|c"} {
+		stdout, stderr, code := launchIn(t, dir, dir, "fake", arg)
+		if code != 2 || stdout != "" || !strings.Contains(stderr, "cannot pass the argument") {
+			t.Errorf("%q: exit code = %d, stdout = %q, stderr = %q; want 2, nothing run and a refusal", arg, code, stdout, stderr)
+		}
+	}
+
+	stdout, stderr, code := launchIn(t, dir, dir, "fake", "scan", "--dir=a(b)")
+	if code != 0 || strings.TrimSpace(stdout) != "RAN scan --dir=a(b)" {
+		t.Errorf("exit code = %d, stdout = %q, stderr = %q; want the arguments passed on", code, stdout, stderr)
+	}
+}
+
+// A batch file that names a command without a path, as an npm shim names node,
+// gets it from PATH, not from the current directory.
+func TestBatchIgnoresCurrentDirectory(t *testing.T) {
+	// The launcher must set this itself.
+	t.Setenv("NoDefaultCurrentDirectoryInExePath", "")
+	if err := os.Unsetenv("NoDefaultCurrentDirectoryInExePath"); err != nil {
+		t.Fatal(err)
+	}
+	tools, helpers, cwd := t.TempDir(), t.TempDir(), t.TempDir()
+	writeBatch(t, filepath.Join(tools, "arkwarden-fake.cmd"), "akhelper")
+	writeBatch(t, filepath.Join(helpers, "akhelper.cmd"), "echo FROM-PATH")
+	writeBatch(t, filepath.Join(cwd, "akhelper.cmd"), "echo FROM-CURRENT-DIRECTORY")
+
+	stdout, stderr, code := launchIn(t, cwd, tools+string(os.PathListSeparator)+helpers, "fake")
+	if code != 0 || strings.TrimSpace(stdout) != "FROM-PATH" {
+		t.Errorf("exit code = %d, stdout = %q, stderr = %q; want the helper found on PATH", code, stdout, stderr)
+	}
+}
