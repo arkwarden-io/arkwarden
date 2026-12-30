@@ -100,6 +100,18 @@ Arguments pass through unchanged. On Linux and macOS the launcher replaces
 itself with the tool, so signals and exit codes are the tool's own; on Windows
 it runs the tool and exits with its exit code.
 
+On Windows, a tool installed with npm is a `.cmd` file, which `cmd.exe` runs.
+For such a tool the launcher refuses an argument that holds `&`, `|`, `<`, `>`,
+`^`, `%`, `!`, `"` or a line break, and exits with code 2, because `cmd.exe`
+could read it as part of a command. It also sets
+`NoDefaultCurrentDirectoryInExePath`, so the `.cmd` file does not take `node`
+or another program from the current directory.
+
+Neither protection covers the `arkwarden.cmd` file that npm makes for the
+launcher itself: when a command goes through that file, `cmd.exe` runs it before
+the launcher starts. Where arguments or the current directory are not trusted,
+install the launcher with pipx or from a release archive.
+
 ```sh
 arkwarden                # usage, and which tools are installed
 arkwarden help import    # the tool's own help (arkwarden-import --help)
